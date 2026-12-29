@@ -1,0 +1,65 @@
+name: London opening scene
+
+on:
+  schedule:
+    - cron: '0 8,19 * * *'
+      timezone: 'Europe/London'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - .github/workflows/london.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: london-opening
+  cancel-in-progress: false
+
+jobs:
+  select-scene:
+    if: github.repository == 'atk0309/atk0309' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Select the opening based on the actual London hour
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+
+          const london = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23'
+          });
+          const hour = Number(london.format(new Date()));
+          const scene = hour >= 8 && hour < 19 ? 'day' : 'night';
+          const repo = process.env.GITHUB_REPOSITORY;
+          const branch = process.env.GITHUB_REF_NAME;
+          const endpoint = 'repos/' + repo + '/contents/README.md';
+          const current = JSON.parse(execFileSync('gh', ['api', endpoint, '-X', 'GET', '-f', 'ref=' + branch]));
+          const original = Buffer.from(current.content, 'base64').toString('utf8');
+          const base = 'https://raw.githubusercontent.com/' + repo + '/' + branch + '/assets/';
+          const next = original.replaceAll(base + 'day/', base + scene + '/')
+                               .replaceAll(base + 'night/', base + scene + '/');
+          if (!next.includes(base + scene + '/profile.svg')) {
+            throw new Error('Profile links changed. Leaving README untouched.');
+          }
+          if (next === original) {
+            console.log('Already showing the ' + scene + ' opening.');
+          } else {
+            const payload = {
+              branch,
+              sha: current.sha,
+              message: 'Open with ' + (scene === 'day' ? 'the Jupiter flyby' : 'London after dark'),
+              content: Buffer.from(next).toString('base64')
+            };
+            execFileSync('gh', ['api', endpoint, '-X', 'PUT', '--input', '-', '--silent'], {
+              input: JSON.stringify(payload)
+            });
+            console.log('Updated only the README asset paths for the ' + scene + ' opening.');
+          }
+          NODE
+
