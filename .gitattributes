@@ -1,0 +1,2 @@
+* text=auto eol=lf
+assets/**/*.svg text eol=lf linguist-generated=true
