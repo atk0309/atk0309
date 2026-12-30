@@ -8,10 +8,12 @@
 <p align="center">
 <a href="https://github.com/atk0309/project_ZeroDay"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/atk0309/atk0309/main/assets/night/zeroday-still.svg">
+  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/atk0309/atk0309/main/assets/night/zeroday-mobile.svg">
   <img width="405" src="https://raw.githubusercontent.com/atk0309/atk0309/main/assets/night/zeroday.svg" alt="ZeroDay — a 19-stage hacker hunt for students. Your mate’s answer won’t work.">
 </picture></a>
 <a href="https://github.com/atk0309/McScrolly"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/atk0309/atk0309/main/assets/night/mcscrolly-still.svg">
+  <source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/atk0309/atk0309/main/assets/night/mcscrolly-mobile.svg">
   <img width="405" src="https://raw.githubusercontent.com/atk0309/atk0309/main/assets/night/mcscrolly.svg" alt="McScrolly — my mouse wheel stopped working in GeForce NOW on Linux. I took that personally.">
 </picture></a>
 </p>
